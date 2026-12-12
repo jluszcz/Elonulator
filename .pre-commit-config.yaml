@@ -13,3 +13,10 @@ repos:
           - id: file-contents-sorter
             files: .gitignore
           - id: trailing-whitespace
+    - repo: local
+      hooks:
+          - id: prettier
+            name: prettier
+            entry: npx prettier --write --ignore-unknown
+            language: system
+            types_or: [javascript, css, html, json, yaml, markdown]
