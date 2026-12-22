@@ -6,9 +6,8 @@
 /**
  * Scale an amount by the ratio between two net worths.
  *
- * Both directions of the calculator are this one operation; they existed as two
- * functions with identical bodies and different parameter names, which is two
- * places to fix a validation bug.
+ * Both directions of the calculator are this one operation, so validation lives
+ * in one place.
  * @param {number} amount - Amount being spent by the `from` party
  * @param {number} fromNetWorth - Net worth of the party spending it
  * @param {number} toNetWorth - Net worth of the party to scale it to
