@@ -121,10 +121,14 @@ function medianSubject() {
 function updateLabels() {
     const customMedian = isCustomMedian();
     medianNetWorthLabel.textContent = customMedian ? 'Custom Net Worth' : 'Median American Net Worth';
-    medianAmountLabel.textContent = customMedian
-        ? 'Equivalent for Custom Net Worth'
-        : 'Equivalent for Median American';
-    billionaireAmountLabel.textContent = `Amount for ${billionaireTier()}`;
+
+    const [billionaireRole, medianRole] =
+        calculationDirection === 'billionaire-to-median'
+            ? ['Amount', 'Equivalent']
+            : ['Equivalent', 'Amount'];
+    billionaireAmountLabel.textContent = `${billionaireRole} for ${billionaireTier()}`;
+    medianAmountLabel.textContent = `${medianRole} for ${customMedian ? 'Custom Net Worth' : 'Median American'}`;
+
     updateDescription();
 }
 
@@ -232,7 +236,7 @@ function swapDirection() {
         billionaireAmountInput.setAttribute('readonly', 'readonly');
         medianAmericanAmountInput.removeAttribute('readonly');
     }
-    updateDescription();
+    updateLabels();
 
     // Recalculate
     calculateEquivalent();
