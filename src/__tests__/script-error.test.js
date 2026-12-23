@@ -21,6 +21,7 @@ const PAGE_HTML = `
     <button id="swap-direction"></button>
     <p id="calculator-description"></p>
     <div id="comparison-text"><p id="comparison-message"></p></div>
+    <div id="comparison-status" role="status"></div>
     <span id="last-updated"></span>
     <div id="loading"></div>
     <div id="error"><p id="error-message"></p></div>

@@ -5,6 +5,7 @@ import {
     parseFormattedNumber,
     formatNumber,
     formatNumberWithCommas,
+    formatPercentage,
     addThousandsSeparators,
 } from '../../public/utils.js';
 
@@ -23,24 +24,31 @@ describe('formatCurrency', () => {
         expect(formatCurrency(999999999)).toBe('$1.00 billion');
     });
 
-    test('formats thousands correctly', () => {
-        expect(formatCurrency(1000)).toBe('$1.00 thousand');
-        expect(formatCurrency(50000)).toBe('$50.00 thousand');
-        expect(formatCurrency(999999)).toBe('$1.00 million');
+    test('formats amounts under a million as whole dollars with commas', () => {
+        expect(formatCurrency(1000)).toBe('$1,000');
+        expect(formatCurrency(10583.52)).toBe('$10,584');
+        expect(formatCurrency(999999)).toBe('$999,999');
     });
 
     test('formats small amounts correctly', () => {
-        expect(formatCurrency(100)).toBe('$100.00');
+        expect(formatCurrency(100)).toBe('$100');
         expect(formatCurrency(50.5)).toBe('$50.50');
-        expect(formatCurrency(0)).toBe('$0.00');
+        expect(formatCurrency(0.24)).toBe('$0.24');
+        expect(formatCurrency(0)).toBe('$0');
+    });
+
+    test('describes a nonzero amount that rounds to zero cents', () => {
+        expect(formatCurrency(0.005)).toBe('$0.01');
+        expect(formatCurrency(0.0049)).toBe('less than a cent');
+        expect(formatCurrency(0.00000024)).toBe('less than a cent');
     });
 
     test('handles negative numbers', () => {
         // The sign belongs outside the dollar sign, not after it.
         expect(formatCurrency(-1000000000)).toBe('-$1.00 billion');
         expect(formatCurrency(-1000000)).toBe('-$1.00 million');
-        expect(formatCurrency(-1000)).toBe('-$1.00 thousand');
-        expect(formatCurrency(-100)).toBe('-$100.00');
+        expect(formatCurrency(-1000)).toBe('-$1,000');
+        expect(formatCurrency(-100)).toBe('-$100');
     });
 
     test('handles boundary values correctly', () => {
@@ -52,14 +60,16 @@ describe('formatCurrency', () => {
         expect(formatCurrency(1000000000)).toBe('$1.00 billion');
 
         // Just below million threshold — rounds up into millions
-        expect(formatCurrency(999999)).toBe('$1.00 million');
+        expect(formatCurrency(999999.4)).toBe('$999,999');
+        expect(formatCurrency(999999.5)).toBe('$1.00 million');
         // Exactly at million threshold
         expect(formatCurrency(1000000)).toBe('$1.00 million');
 
-        // Just below thousand threshold
-        expect(formatCurrency(999)).toBe('$999.00');
-        // Exactly at thousand threshold
-        expect(formatCurrency(1000)).toBe('$1.00 thousand');
+        // Either side of $1,000, where cents drop
+        expect(formatCurrency(999)).toBe('$999');
+        expect(formatCurrency(999.99)).toBe('$999.99');
+        expect(formatCurrency(999.996)).toBe('$1,000');
+        expect(formatCurrency(1000.4)).toBe('$1,000');
     });
 });
 
@@ -68,11 +78,32 @@ describe('formatNumber', () => {
         expect(formatNumber(1234.5678)).toBe('1,234.57');
         expect(formatNumber(1000000)).toBe('1,000,000.00');
         expect(formatNumber(0.1234)).toBe('0.12');
+        expect(formatNumber(0)).toBe('0.00');
+    });
+
+    test('keeps significant digits when 2 decimal places would show zero', () => {
+        expect(formatNumber(0.005)).toBe('0.01');
+        expect(formatNumber(0.00024053)).toBe('0.00024');
     });
 
     test('adds commas for thousands separator', () => {
         expect(formatNumber(1234567.89)).toBe('1,234,567.89');
         expect(formatNumber(999)).toBe('999.00');
+    });
+});
+
+describe('formatPercentage', () => {
+    test('uses 1 decimal place for ordinary percentages', () => {
+        expect(formatPercentage(13.44)).toBe('13.4');
+        expect(formatPercentage(100)).toBe('100.0');
+        expect(formatPercentage(0.1)).toBe('0.1');
+        expect(formatPercentage(0)).toBe('0.0');
+    });
+
+    test('uses 2 significant digits for tiny percentages', () => {
+        expect(formatPercentage(0.0996)).toBe('0.1');
+        expect(formatPercentage(0.0463)).toBe('0.046');
+        expect(formatPercentage(1.1136e-7)).toBe('0.00000011');
     });
 });
 

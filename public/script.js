@@ -3,6 +3,7 @@ import {
     formatCurrency,
     formatNumber,
     formatNumberWithCommas,
+    formatPercentage,
     addThousandsSeparators,
     parseFormattedNumber,
 } from './utils.js';
@@ -50,6 +51,7 @@ const billionaireAmountLabel = document.getElementById('billionaire-amount-label
 const descriptionEl = document.getElementById('calculator-description');
 const comparisonTextEl = document.getElementById('comparison-text');
 const comparisonMessageEl = document.getElementById('comparison-message');
+const comparisonStatusEl = document.getElementById('comparison-status');
 const lastUpdatedEl = document.getElementById('last-updated');
 const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
@@ -64,6 +66,20 @@ function showError(message) {
 function hideError() {
     errorEl.style.display = 'none';
 }
+
+function hideComparison() {
+    comparisonTextEl.style.display = 'none';
+    comparisonMessageEl.textContent = '';
+    comparisonStatusEl.textContent = '';
+}
+
+// Copy the comparison into the live region. The visible box can't be the live
+// region itself: screen readers miss changes to one that is display: none.
+// The wait is longer than the calculation's, which is short enough to elapse
+// between keystrokes and would announce half-typed amounts.
+const debouncedAnnounceComparison = debounce(() => {
+    comparisonStatusEl.textContent = comparisonMessageEl.textContent;
+}, 1000);
 
 // Parse a formatted input value ("1,000,000") into a number
 function parseInputValue(inputElement) {
@@ -182,7 +198,7 @@ function handleBillionaireSelection() {
         billionaireNetWorthInput.value = '';
         billionaireAmountInput.value = '';
         medianAmericanAmountInput.value = '';
-        comparisonTextEl.style.display = 'none';
+        hideComparison();
         updateLabels();
         updateClearButtons();
         return;
@@ -228,7 +244,7 @@ function swapDirection() {
 function clearCalculator() {
     billionaireAmountInput.value = '';
     medianAmericanAmountInput.value = '';
-    comparisonTextEl.style.display = 'none';
+    hideComparison();
     updateClearButtons();
 
     // Return focus to the editable input so keyboard users aren't dropped to
@@ -253,7 +269,7 @@ function calculateEquivalent() {
     if (billionaireSelect.value === '') {
         // Deselection already cleared the amount fields; don't wipe anything
         // the user has typed since then
-        comparisonTextEl.style.display = 'none';
+        hideComparison();
         return;
     }
 
@@ -273,7 +289,7 @@ function calculateEquivalent() {
         } else {
             billionaireAmountInput.value = '';
         }
-        comparisonTextEl.style.display = 'none';
+        hideComparison();
         return;
     }
 
@@ -283,7 +299,7 @@ function calculateEquivalent() {
 
         if (isNaN(billionaireAmount) || billionaireAmount <= 0) {
             medianAmericanAmountInput.value = '';
-            comparisonTextEl.style.display = 'none';
+            hideComparison();
             return;
         }
 
@@ -301,7 +317,7 @@ function calculateEquivalent() {
 
         if (isNaN(medianAmount) || medianAmount <= 0) {
             billionaireAmountInput.value = '';
-            comparisonTextEl.style.display = 'none';
+            hideComparison();
             return;
         }
 
@@ -322,13 +338,17 @@ const debouncedCalculateEquivalent = debounce(calculateEquivalent, 200);
 // Update the comparison text with context
 function updateComparisonText(billionaireAmount, medianAmount, billionaireNetWorth, currentMedianNetWorth) {
     if (calculationDirection === 'billionaire-to-median') {
-        const percentageOfWealth = calculatePercentageOfWealth(billionaireAmount, billionaireNetWorth);
+        const percentageOfWealth = formatPercentage(
+            calculatePercentageOfWealth(billionaireAmount, billionaireNetWorth),
+        );
         let message = `${capitalize(billionaireSubject())} spending ${formatCurrency(billionaireAmount)} `;
         message += `(${percentageOfWealth}% of their wealth) is like `;
         message += `${medianSubject()} spending ${formatCurrency(medianAmount)}.`;
         comparisonMessageEl.textContent = message;
     } else {
-        const percentageOfWealth = calculatePercentageOfWealth(medianAmount, currentMedianNetWorth);
+        const percentageOfWealth = formatPercentage(
+            calculatePercentageOfWealth(medianAmount, currentMedianNetWorth),
+        );
         let message = `${capitalize(medianSubject())} spending ${formatCurrency(medianAmount)} `;
         message += `(${percentageOfWealth}% of their wealth) is like `;
         message += `${billionaireSubject()} spending ${formatCurrency(billionaireAmount)}.`;
@@ -336,6 +356,7 @@ function updateComparisonText(billionaireAmount, medianAmount, billionaireNetWor
     }
 
     comparisonTextEl.style.display = 'block';
+    debouncedAnnounceComparison();
 }
 
 // Shared function to format input with commas as user types

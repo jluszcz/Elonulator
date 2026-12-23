@@ -60,7 +60,7 @@ export function calculateBillionaireEquivalent(medianAmount, medianNetWorth, bil
  * Calculate percentage of wealth
  * @param {number} amount - The amount being spent
  * @param {number} totalWealth - Total wealth
- * @returns {string} Percentage with 1 decimal place
+ * @returns {number} The percentage (10 means 10%)
  */
 export function calculatePercentageOfWealth(amount, totalWealth) {
     if (amount === null || amount === undefined || totalWealth === null || totalWealth === undefined) {
@@ -73,5 +73,5 @@ export function calculatePercentageOfWealth(amount, totalWealth) {
         throw new Error('Amount must be non-negative');
     }
 
-    return ((amount / totalWealth) * 100).toFixed(1);
+    return (amount / totalWealth) * 100;
 }

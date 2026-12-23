@@ -34,6 +34,7 @@ const PAGE_HTML = `
     <button id="swap-direction"></button>
     <p id="calculator-description"></p>
     <div id="comparison-text"><p id="comparison-message"></p></div>
+    <div id="comparison-status" role="status"></div>
     <span id="last-updated"></span>
     <div id="loading"></div>
     <div id="error"><p id="error-message"></p></div>
@@ -121,7 +122,7 @@ describe('billionaire-to-median calculation', () => {
         expect(comparisonText.style.display).toBe('block');
         expect(comparisonMessage.textContent).toBe(
             'Test Billionaire spending $100.00 million (10.0% of their wealth) ' +
-                'is like the median American spending $10.00 thousand.',
+                'is like the median American spending $10,000.',
         );
     });
 
@@ -145,6 +146,66 @@ describe('billionaire-to-median calculation', () => {
         expect(comparisonText.style.display).toBe('none');
 
         medianNetWorth.value = '100,000';
+    });
+});
+
+describe('tiny amounts', () => {
+    test('never shows a nonzero result as zero', () => {
+        // $10 of 1B is 0.000001%, so 0.1 cents of the 100k median
+        billionaireAmount.value = '10';
+        recalculate();
+
+        expect(medianAmount.value).toBe('0.001');
+        expect(comparisonMessage.textContent).toBe(
+            'Test Billionaire spending $10 (0.000001% of their wealth) ' +
+                'is like the median American spending less than a cent.',
+        );
+    });
+});
+
+describe('screen reader announcement', () => {
+    test('announces once typing pauses, not on each calculation', () => {
+        const status = document.getElementById('comparison-status');
+        vi.useFakeTimers();
+        try {
+            typeInto(billionaireAmount, '');
+            vi.advanceTimersByTime(200);
+            expect(status.textContent).toBe('');
+
+            // Slow enough that each keystroke's calculation runs
+            for (const value of ['1', '10', '100']) {
+                typeInto(billionaireAmount, value);
+                vi.advanceTimersByTime(400);
+                expect(comparisonMessage.textContent).toContain(`spending $${value} `);
+                expect(status.textContent).toBe('');
+            }
+
+            vi.advanceTimersByTime(800);
+            expect(status.textContent).toBe(comparisonMessage.textContent);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    test('clears the announcement, including a pending one, when the comparison hides', () => {
+        const status = document.getElementById('comparison-status');
+        vi.useFakeTimers();
+        try {
+            billionaireAmount.value = '100';
+            recalculate();
+            vi.advanceTimersByTime(1000);
+            expect(status.textContent).not.toBe('');
+
+            billionaireAmount.value = '200';
+            recalculate();
+            billionaireAmount.value = '';
+            recalculate();
+            expect(status.textContent).toBe('');
+            vi.advanceTimersByTime(1000);
+            expect(status.textContent).toBe('');
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 
@@ -219,7 +280,7 @@ describe('median-to-billionaire calculation', () => {
         // 10k of a 100k net worth is 10%, so 10% of 1B = 100M
         expect(billionaireAmount.value).toBe('100,000,000.00');
         expect(comparisonMessage.textContent).toBe(
-            'The median American spending $10.00 thousand (10.0% of their wealth) ' +
+            'The median American spending $10,000 (10.0% of their wealth) ' +
                 'is like Test Billionaire spending $100.00 million.',
         );
     });
@@ -256,7 +317,7 @@ describe('custom median net worth', () => {
         expect(medianAmount.value).toBe('20,000.00');
         expect(comparisonMessage.textContent).toBe(
             'Test Billionaire spending $100.00 million (10.0% of their wealth) ' +
-                'is like someone with the custom net worth spending $20.00 thousand.',
+                'is like someone with the custom net worth spending $20,000.',
         );
 
         typeInto(medianNetWorth, '100,000');
@@ -285,7 +346,7 @@ describe('custom billionaire net worth', () => {
         expect(medianAmount.value).toBe('20,000.00');
         expect(comparisonMessage.textContent).toBe(
             'This millionaire spending $100.00 million (20.0% of their wealth) ' +
-                'is like the median American spending $20.00 thousand.',
+                'is like the median American spending $20,000.',
         );
 
         await flushDebounce();
@@ -316,7 +377,7 @@ describe('custom billionaire net worth', () => {
         expect(medianAmount.value).toBe('5,000.00');
         expect(comparisonMessage.textContent).toBe(
             'This billionaire spending $100.00 million (5.0% of their wealth) ' +
-                'is like the median American spending $5.00 thousand.',
+                'is like the median American spending $5,000.',
         );
 
         await flushDebounce();
@@ -335,7 +396,7 @@ describe('custom billionaire net worth', () => {
         // 10% of the 200k custom median applied to the 500M custom net worth
         expect(billionaireAmount.value).toBe('50,000,000.00');
         expect(comparisonMessage.textContent).toBe(
-            'Someone with the custom net worth spending $20.00 thousand (10.0% of their wealth) ' +
+            'Someone with the custom net worth spending $20,000 (10.0% of their wealth) ' +
                 'is like this millionaire spending $50.00 million.',
         );
 
