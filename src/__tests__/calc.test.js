@@ -84,18 +84,18 @@ describe('calculateBillionaireEquivalent', () => {
 
 describe('calculatePercentageOfWealth', () => {
     test('calculates percentage correctly', () => {
-        expect(calculatePercentageOfWealth(100000000000, 744000000000)).toBe('13.4');
-        expect(calculatePercentageOfWealth(1000, 193000)).toBe('0.5');
+        expect(calculatePercentageOfWealth(100000000000, 744000000000)).toBeCloseTo(13.4409, 4);
+        expect(calculatePercentageOfWealth(1000, 193000)).toBeCloseTo(0.5181, 4);
     });
 
     test('handles very small percentages', () => {
-        expect(calculatePercentageOfWealth(1, 744000000000)).toBe('0.0');
-        expect(calculatePercentageOfWealth(1000000, 744000000000)).toBe('0.0');
+        expect(calculatePercentageOfWealth(1, 744000000000)).toBeCloseTo(1.344e-10, 13);
+        expect(calculatePercentageOfWealth(1000000, 744000000000)).toBeCloseTo(0.0001344, 7);
     });
 
     test('handles 100% and above', () => {
-        expect(calculatePercentageOfWealth(1000, 1000)).toBe('100.0');
-        expect(calculatePercentageOfWealth(2000, 1000)).toBe('200.0');
+        expect(calculatePercentageOfWealth(1000, 1000)).toBe(100);
+        expect(calculatePercentageOfWealth(2000, 1000)).toBe(200);
     });
 
     test('throws error for missing parameters', () => {
@@ -116,6 +116,6 @@ describe('calculatePercentageOfWealth', () => {
     });
 
     test('handles zero amount correctly', () => {
-        expect(calculatePercentageOfWealth(0, 1000)).toBe('0.0');
+        expect(calculatePercentageOfWealth(0, 1000)).toBe(0);
     });
 });
