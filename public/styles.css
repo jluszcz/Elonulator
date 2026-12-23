@@ -470,6 +470,16 @@ footer {
         margin-bottom: 0;
     }
 
+    .clear-input {
+        right: 4px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .input-wrapper:has(.clear-input) input {
+        padding-right: 50px;
+    }
+
     /* The fields are stacked, so the arrows point up and down */
     .swap-btn svg {
         transform: rotate(90deg);

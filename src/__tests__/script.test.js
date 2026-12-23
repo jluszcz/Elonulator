@@ -284,6 +284,19 @@ describe('median-to-billionaire calculation', () => {
                 'is like Test Billionaire spending $100.00 million.',
         );
     });
+
+    test('labels each field with its role in the current direction', () => {
+        // Swapped by the previous test
+        expect(labelText('median-amount-label')).toBe('Amount for Median American');
+        expect(labelText('billionaire-amount-label')).toBe('Equivalent for Billionaire');
+
+        document.getElementById('swap-direction').click();
+        expect(labelText('billionaire-amount-label')).toBe('Amount for Billionaire');
+        expect(labelText('median-amount-label')).toBe('Equivalent for Median American');
+
+        document.getElementById('swap-direction').click();
+        expect(labelText('median-amount-label')).toBe('Amount for Median American');
+    });
 });
 
 describe('deselection', () => {
@@ -399,6 +412,8 @@ describe('custom billionaire net worth', () => {
             'Someone with the custom net worth spending $20,000 (10.0% of their wealth) ' +
                 'is like this millionaire spending $50.00 million.',
         );
+        expect(labelText('median-amount-label')).toBe('Amount for Custom Net Worth');
+        expect(labelText('billionaire-amount-label')).toBe('Equivalent for Millionaire');
 
         // Restore direction and default median for later tests
         document.getElementById('swap-direction').click();
