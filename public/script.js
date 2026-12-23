@@ -35,6 +35,7 @@ let calculationDirection = 'billionaire-to-median'; // or 'median-to-billionaire
 // Dropdown option value for a hand-entered net worth
 const CUSTOM_OPTION_VALUE = 'custom';
 const ONE_BILLION = 1000000000;
+const ONE_TRILLION = 1000000000000;
 
 // DOM Elements
 const billionaireSelect = document.getElementById('billionaire-select');
@@ -98,7 +99,11 @@ function isCustomMedian() {
 
 function billionaireTier() {
     const value = parseInputValue(billionaireNetWorthInput);
-    return !isNaN(value) && value > 0 && value < ONE_BILLION ? 'Millionaire' : 'Billionaire';
+    if (value >= ONE_TRILLION) {
+        return 'Trillionaire';
+    }
+    // An empty or invalid net worth keeps the default tier
+    return value > 0 && value < ONE_BILLION ? 'Millionaire' : 'Billionaire';
 }
 
 function capitalize(text) {
