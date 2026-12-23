@@ -136,7 +136,7 @@ function updateLabels() {
         calculationDirection === 'billionaire-to-median'
             ? ['Amount', 'Equivalent']
             : ['Equivalent', 'Amount'];
-    billionaireAmountLabel.textContent = `${billionaireRole} for ${billionaireTier() ?? 'Custom Net Worth'}`;
+    billionaireAmountLabel.textContent = `${billionaireRole} for ${billionaireTier() ?? 'This Person'}`;
     medianAmountLabel.textContent = `${medianRole} for ${customMedian ? 'Custom Net Worth' : 'Median American'}`;
 
     updateDescription();

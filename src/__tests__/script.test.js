@@ -367,7 +367,7 @@ describe('custom billionaire net worth', () => {
 
     test('names the tier that a custom net worth falls in', async () => {
         for (const [netWorth, tier] of [
-            ['999,999', 'Custom Net Worth'],
+            ['999,999', 'This Person'],
             ['1,000,000', 'Millionaire'],
             ['999,999,999', 'Millionaire'],
             ['1,000,000,000', 'Billionaire'],
@@ -415,7 +415,7 @@ describe('custom billionaire net worth', () => {
         billionaireAmount.value = '5,000';
         recalculate();
 
-        expect(labelText('billionaire-amount-label')).toBe('Amount for Custom Net Worth');
+        expect(labelText('billionaire-amount-label')).toBe('Amount for This Person');
         expect(labelText('calculator-description')).toBe(
             'Enter an amount this person might spend, and see what that amount ' +
                 'would be equivalent to for the median American.',
@@ -427,7 +427,7 @@ describe('custom billionaire net worth', () => {
 
         document.getElementById('swap-direction').click();
 
-        expect(labelText('billionaire-amount-label')).toBe('Equivalent for Custom Net Worth');
+        expect(labelText('billionaire-amount-label')).toBe('Equivalent for This Person');
         expect(labelText('calculator-description')).toBe(
             'Enter an amount the median American might spend, and see what that amount ' +
                 'would be equivalent to for this person.',
@@ -439,6 +439,24 @@ describe('custom billionaire net worth', () => {
 
         // Restore direction for later tests
         document.getElementById('swap-direction').click();
+        await flushDebounce();
+    });
+
+    test('names different people when both net worths are custom', async () => {
+        typeInto(billionaireNetWorth, '50,000');
+        typeInto(medianNetWorth, '200,000');
+
+        expect(labelText('billionaire-amount-label')).toBe('Amount for This Person');
+        expect(labelText('median-amount-label')).toBe('Equivalent for Custom Net Worth');
+
+        document.getElementById('swap-direction').click();
+
+        expect(labelText('billionaire-amount-label')).toBe('Equivalent for This Person');
+        expect(labelText('median-amount-label')).toBe('Amount for Custom Net Worth');
+
+        // Restore direction and default median for later tests
+        document.getElementById('swap-direction').click();
+        typeInto(medianNetWorth, '100,000');
         await flushDebounce();
     });
 
