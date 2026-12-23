@@ -29,6 +29,10 @@ export function formatCurrency(amount) {
     // across a unit boundary: 999,999,999 formats as "$1.00 billion" rather
     // than "$1000.00 million", and 999,999.5 as "$1.00 million" rather than
     // "$1,000,000".
+    // Counted in hundredths of a billion, the precision billions display at
+    if (Math.round(absAmount / 10000000) >= 100000) {
+        return `${sign}$${formatNumber(absAmount / 1000000000000)} trillion`;
+    }
     if (absAmount / 1000000000 >= 0.9995) {
         return `${sign}$${(absAmount / 1000000000).toFixed(2)} billion`;
     }

@@ -16,6 +16,14 @@ describe('formatCurrency', () => {
         expect(formatCurrency(1500000000)).toBe('$1.50 billion');
     });
 
+    test('formats trillions correctly', () => {
+        expect(formatCurrency(1000000000000)).toBe('$1.00 trillion');
+        expect(formatCurrency(4157407407407.41)).toBe('$4.16 trillion');
+        expect(formatCurrency(-4157407407407.41)).toBe('-$4.16 trillion');
+        // There is no larger unit, so the number itself needs separators
+        expect(formatCurrency(4157407407407410)).toBe('$4,157.41 trillion');
+    });
+
     test('formats millions correctly', () => {
         expect(formatCurrency(1000000)).toBe('$1.00 million');
         expect(formatCurrency(50000000)).toBe('$50.00 million');
@@ -58,6 +66,11 @@ describe('formatCurrency', () => {
         expect(formatCurrency(994000000)).toBe('$994.00 million');
         // Exactly at billion threshold
         expect(formatCurrency(1000000000)).toBe('$1.00 billion');
+
+        // Either side of where billions round to 1000.00
+        expect(formatCurrency(999990000000)).toBe('$999.99 billion');
+        expect(formatCurrency(999994999999)).toBe('$999.99 billion');
+        expect(formatCurrency(999995000000)).toBe('$1.00 trillion');
 
         // Just below million threshold — rounds up into millions
         expect(formatCurrency(999999.4)).toBe('$999,999');
