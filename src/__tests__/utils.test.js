@@ -60,10 +60,11 @@ describe('formatCurrency', () => {
     });
 
     test('handles boundary values correctly', () => {
-        // Just below billion threshold — rounds up into billions
-        expect(formatCurrency(999999999)).toBe('$1.00 billion');
-        // Far enough below to stay in millions
-        expect(formatCurrency(994000000)).toBe('$994.00 million');
+        // Either side of where millions round to 1000.00
+        expect(formatCurrency(999600000)).toBe('$999.60 million');
+        expect(formatCurrency(999994999)).toBe('$999.99 million');
+        expect(formatCurrency(999995000)).toBe('$1.00 billion');
+        expect(formatCurrency(-999600000)).toBe('-$999.60 million');
         // Exactly at billion threshold
         expect(formatCurrency(1000000000)).toBe('$1.00 billion');
 
