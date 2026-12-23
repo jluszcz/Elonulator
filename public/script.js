@@ -34,6 +34,7 @@ let calculationDirection = 'billionaire-to-median'; // or 'median-to-billionaire
 
 // Dropdown option value for a hand-entered net worth
 const CUSTOM_OPTION_VALUE = 'custom';
+const ONE_MILLION = 1000000;
 const ONE_BILLION = 1000000000;
 const ONE_TRILLION = 1000000000000;
 
@@ -97,13 +98,17 @@ function isCustomMedian() {
     );
 }
 
+// The name for the entered net worth's tier, or null when it is under a million
 function billionaireTier() {
     const value = parseInputValue(billionaireNetWorthInput);
     if (value >= ONE_TRILLION) {
         return 'Trillionaire';
     }
     // An empty or invalid net worth keeps the default tier
-    return value > 0 && value < ONE_BILLION ? 'Millionaire' : 'Billionaire';
+    if (!(value > 0) || value >= ONE_BILLION) {
+        return 'Billionaire';
+    }
+    return value >= ONE_MILLION ? 'Millionaire' : null;
 }
 
 function capitalize(text) {
@@ -116,7 +121,7 @@ function billionaireSubject() {
     if (selectedBillionaire) {
         return selectedBillionaire.name;
     }
-    return `this ${billionaireTier().toLowerCase()}`;
+    return `this ${billionaireTier()?.toLowerCase() ?? 'person'}`;
 }
 
 function medianSubject() {
@@ -131,22 +136,23 @@ function updateLabels() {
         calculationDirection === 'billionaire-to-median'
             ? ['Amount', 'Equivalent']
             : ['Equivalent', 'Amount'];
-    billionaireAmountLabel.textContent = `${billionaireRole} for ${billionaireTier()}`;
+    billionaireAmountLabel.textContent = `${billionaireRole} for ${billionaireTier() ?? 'Custom Net Worth'}`;
     medianAmountLabel.textContent = `${medianRole} for ${customMedian ? 'Custom Net Worth' : 'Median American'}`;
 
     updateDescription();
 }
 
 function updateDescription() {
-    const tier = billionaireTier().toLowerCase();
+    const tier = billionaireTier();
+    const subject = tier ? `the ${tier.toLowerCase()}` : 'this person';
     if (calculationDirection === 'billionaire-to-median') {
         descriptionEl.textContent =
-            `Enter an amount the ${tier} might spend, and see what that ` +
+            `Enter an amount ${subject} might spend, and see what that ` +
             `amount would be equivalent to for ${medianSubject()}.`;
     } else {
         descriptionEl.textContent =
             `Enter an amount ${medianSubject()} might spend, and see what that ` +
-            `amount would be equivalent to for the ${tier}.`;
+            `amount would be equivalent to for ${subject}.`;
     }
 }
 
