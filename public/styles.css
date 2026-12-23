@@ -280,19 +280,36 @@ header {
     font-weight: 600;
 }
 
-.equals-sign {
-    font-size: 2rem;
-    color: var(--text-secondary);
-    font-weight: bold;
-    align-self: center;
-    background: none;
-    border: none;
+.swap-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    /* The input groups' 25px bottom margin plus half the height difference
+       between this button and the taller fields, to center it on them */
+    margin-bottom: 29px;
+    border: 2px solid var(--border-accent);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
     cursor: pointer;
-    transition: color 0.15s;
+    transition:
+        background-color 0.15s,
+        color 0.15s;
 }
 
-.equals-sign:hover {
-    color: var(--text);
+/* Touch screens keep :hover after a tap, which would leave the button filled */
+@media (hover: hover) {
+    .swap-btn:hover {
+        background: var(--border-accent);
+        color: var(--surface);
+    }
+}
+
+.swap-btn:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .clear-input {
@@ -410,6 +427,12 @@ footer {
         font-size: 2rem;
     }
 
+    .theme-btn {
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
     .tagline {
         font-size: 1rem;
     }
@@ -428,8 +451,18 @@ footer {
         gap: 15px;
     }
 
-    .equals-sign {
-        display: none;
+    .calculator-inputs .input-group {
+        margin-bottom: 0;
+    }
+
+    .swap-btn {
+        justify-self: center;
+        margin-bottom: 0;
+    }
+
+    /* The fields are stacked, so the arrows point up and down */
+    .swap-btn svg {
+        transform: rotate(90deg);
     }
 
     .calculator-section {
