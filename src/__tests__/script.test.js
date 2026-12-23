@@ -365,6 +365,45 @@ describe('custom billionaire net worth', () => {
         await flushDebounce();
     });
 
+    test('names the tier that a custom net worth falls in', async () => {
+        for (const [netWorth, tier] of [
+            ['999,999,999', 'Millionaire'],
+            ['1,000,000,000', 'Billionaire'],
+            ['999,999,999,999', 'Billionaire'],
+            ['1,000,000,000,000', 'Trillionaire'],
+        ]) {
+            typeInto(billionaireNetWorth, netWorth);
+            expect(labelText('billionaire-amount-label')).toBe(`Amount for ${tier}`);
+        }
+
+        await flushDebounce();
+    });
+
+    test('calls a net worth of a trillion or more a trillionaire in both directions', async () => {
+        typeInto(billionaireNetWorth, '2,000,000,000,000');
+        billionaireAmount.value = '200,000,000,000';
+        recalculate();
+
+        expect(labelText('calculator-description')).toContain('an amount the trillionaire might spend');
+        expect(comparisonMessage.textContent).toBe(
+            'This trillionaire spending $200.00 billion (10.0% of their wealth) ' +
+                'is like the median American spending $10,000.',
+        );
+
+        document.getElementById('swap-direction').click();
+
+        expect(labelText('billionaire-amount-label')).toBe('Equivalent for Trillionaire');
+        expect(labelText('calculator-description')).toContain('equivalent to for the trillionaire.');
+        expect(comparisonMessage.textContent).toBe(
+            'The median American spending $10,000 (10.0% of their wealth) ' +
+                'is like this trillionaire spending $200.00 billion.',
+        );
+
+        // Restore direction for later tests
+        document.getElementById('swap-direction').click();
+        await flushDebounce();
+    });
+
     test('re-selecting a billionaire restores their net worth, name, and label', () => {
         select.value = '0';
         recalculate();
